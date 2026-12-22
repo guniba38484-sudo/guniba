@@ -81,13 +81,33 @@ footer{text-align:center;font-size:13px;opacity:.65;padding:0 16px 24px}
 .groups{max-width:640px;margin:0 auto 20px;padding:0 12px}
 .groups h2{margin:0 0 8px;font-size:20px;text-align:center}
 .groups p{margin:0 0 10px;text-align:center;font-size:14px;opacity:.75}
+.presets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+.presets button{border:0;border-radius:99px;background:var(--card);padding:6px 14px;min-height:44px;font-weight:600;box-shadow:0 3px 0 light-dark(#e8dcb0,#151a33)}
+.tray{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:64px;padding:6px;border-radius:20px;border:3px dashed color-mix(in srgb,var(--c,#3fb35f) 60%,transparent);margin-bottom:10px;align-items:center}
+.tray:empty::before{content:"ยังไม่ได้เลือก";opacity:.6;font-size:15px}
+.tray button{border:0;background:var(--card);border-radius:16px;padding:2px;position:relative}
+.tray img{width:52px;height:52px;display:block}
+.tray button::after{content:"×";position:absolute;top:-6px;right:-4px;background:#e5484d;color:#fff;border-radius:99px;width:20px;height:20px;font-size:14px;line-height:20px}
+.mixpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-bottom:12px}
+.mixpick button{border:0;border-radius:16px;background:var(--card);padding:2px 2px 4px;display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.1}
+.mixpick img{width:54px;height:54px}
+.mixpick button[aria-pressed=true]{outline:4px solid var(--c);outline-offset:-4px;background:color-mix(in srgb,var(--c) 18%,var(--card))}
+#mixBtn[disabled]{opacity:.5}
 .glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .glist a{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:inherit;border-radius:22px;background:var(--card);padding:6px 6px 10px;box-shadow:0 4px 0 light-dark(#e8dcb0,#151a33)}
 .glist img{width:100%;max-width:180px;aspect-ratio:3/2}
 .glist b{font-size:17px}
 .glist a:active{transform:translateY(3px)}
 </style>
-<section class="groups"><h2>เล่นรวมกันหลายตัว</h2><p>แตะเพื่อวางทั้งกลุ่มในห้อง แล้วแตะแต่ละตัวเพื่อฟังเสียง</p><div class="glist" id="glist"></div></section>
+<section class="groups" id="groups">
+<h2>เล่นรวมกันหลายตัว</h2>
+<p>เลือกสัตว์หรือรถได้สูงสุด 8 ตัว แล้วกดวางในห้อง แต่ละตัวจะเดินเล่นไปมาเอง แตะตัวไหนก็ได้ยินเสียงตัวนั้น (กดแท็บหมวดด้านบนเพื่อเลือกจากหมวดอื่น)</p>
+<div class="presets" id="presets"></div>
+<div class="tray" id="tray"></div>
+<div class="mixpick" id="mixpick"></div>
+<button class="ar" id="mixBtn" type="button" disabled>วางที่เลือกในห้อง</button>
+<a id="mixA" rel="ar" href="#" hidden><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></a>
+</section>
 <footer>ในโหมดวางในห้อง สัตว์และรถจะเดินหรือวิ่งวนรอบจุดที่วาง และมีเสียงร้องจริง (แตะตัวมันเพื่อฟังอีกครั้ง) · ควรมีผู้ใหญ่อยู่ด้วยขณะเด็กใช้กล้องและเดินในห้อง<br>โมเดลบางตัวจาก Quaternius และ Kenney (CC0) · <a href="credits.html" style="color:inherit">เครดิตเสียงจริง</a></footer>
 
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
@@ -99,7 +119,7 @@ const CATS=[
  {id:'sea',th:'สัตว์ทะเล',c:'#2f8ce0',tint:'#cdeaff',items:[['fish','7aaeff5dbaa603dc9ab9798b97f9e68a','0f78f393a99cbaea9c91a93c85539a64','Fish','ปลา'],['whale','1e1e9a99878288970ad311078d6e431b','32fcb795792008a7656a51843c90de3b','Whale','ปลาวาฬ'],['octopus','7a519028d4dc3d814f94809c7a945650','f07e26a0ee81e0eb2671eb0280aaa8ef','Octopus','ปลาหมึก'],['turtle','d1a3ef1bda1921afcac14869dd7ff2f2','5b9e4b22d65ca838b31a8a4b1d9cb89d','Turtle','เต่า'],['crab','6ffa4a6da5f2d384ee176f04dd606258','0af6f517ba436f9af0d9264306891568','Crab','ปู'],['dolphin','be54e7e0167d9c976e0f7d076bb67728','55db5a5d6946ac76067a9fa3fe06224b','Dolphin','โลมา'],['shark','06351e4246ba74dc4cee20d0cfd5e44e','512dc9a8ab87af46df0895fd7da3e432','Shark','ฉลาม'],['starfish','0407cca88d35a01ddb8a73c4337078a1','0b733fe209e8c50bdfaf7887826c11f2','Starfish','ปลาดาว'],['jellyfish','5c2602193a64eb952b6130c50366ef07','93787720eeaee10c7977785eafd36377','Jellyfish','แมงกะพรุน'],['seahorse','f565f45a642c61f32c12344dea809b8f','febadcc9dceef4cd9360dd38f11fab5a','Seahorse','ม้าน้ำ'],['seal','a8156abe5dd385792b3ebd7190450ed3','2e54e043cdbcae0ca4128ac275eb2a03','Seal','แมวน้ำ']]},
  {id:'bug',th:'แมลง',c:'#f08a1c',tint:'#ffe9c7',items:[['ladybug','5bdc1855d4179c1d37977e304401d22d','88efb95c3264deeba40367a0f23b36fe','Ladybug','เต่าทอง'],['bee','d7c27de49a50a5cf11a37571974a7894','01e4e2e8c5101599189ddfc5e8513fac','Bee','ผึ้ง'],['butterfly','599dd59bd3405314f140c19bc039f7dc','a86a3aef405169e040002ad6ddd98ae4','Butterfly','ผีเสื้อ'],['ant','ade4838fe40ac9460691870aec71316b','d5b0ae1b2784151468633d6e979f141e','Ant','มด'],['caterpillar','aa112ab86eec6148d58212ee91bd323b','b90674f4a7475a5e9a5b14a41cab0def','Caterpillar','หนอน'],['dragonfly','c471e20e4d4f8b3d82f5185350e22964','59fe8e83f7cd5d92b270e15b96208c7a','Dragonfly','แมลงปอ'],['grasshopper','917ad2283327825a9c513b47a33f7dfd','de6c1de019cda4a9c41d42af24351ea1','Grasshopper','ตั๊กแตน'],['firefly','0449a09a74a7158f6300d3faf5473285','80ef0cd7ce0eaa8eee3ef684339b2843','Firefly','หิ่งห้อย'],['beetle','5661c48e52a1344bcf59b04e5121da2d','c738c067dd7495b47461997a92b1a540','Beetle','ด้วงกว่าง'],['mantis','a4bd15a5a03657918689aa88d48be1b3','1abf005482c6cc4d5707f25e67f6ea58','Mantis','ตั๊กแตนตำข้าว'],['cicada','34148f42bcfe168986d334df0e77efa4','0bec7a6a3be50670f9b12e56e61a953e','Cicada','จั๊กจั่น']]},
  {id:'go',th:'ยานพาหนะ',c:'#e5484d',tint:'#ffdede',items:[['car','10c391b7e97c0aa353365e32d5d53afe','e16802cbba5958b6c0b4d7477a16bf2a','Car','รถยนต์'],['bus','1a2861875319ad406819a1113e6623e8','64c632e1e958bdcbaa52c20ccfb64b32','Bus','รถบัส'],['firetruck','e8bd6e2337ee8deca17a7bbb17380baf','fd3b210a837bca14702e387cd0100760','Fire truck','รถดับเพลิง'],['train','308f37bb83d702fbd84d2e0fb580744b','7686c1e94b2b4b9c3928bb4a5b938b65','Train','รถไฟ'],['airplane','dffb3e163dc35ff8bf3d557f92e70851','7d5ccabf46bd679efce5b9f7c5efe62f','Airplane','เครื่องบิน'],['helicopter','7675299fc6808f7742c50bdf92724375','bd7bbfd58e62a033d6894c7202da4924','Helicopter','เฮลิคอปเตอร์'],['boat','f97bfd3b65910b2333fe19b2b40b68e6','3ae0493b1759798f7eed1b142515fe8d','Boat','เรือ'],['tuktuk','11d2700619df3b54bef9d6f8037277aa','b3e2314809396506c1e40e6ffda36ccf','Tuk-tuk','ตุ๊กตุ๊ก'],['ambulance','aa6a2b1a20c9bf875633944cd089955f','8da45009b20af75f5289a68919b58dd8','Ambulance','รถพยาบาล'],['police','1b92f6dae55b9abb2e0ce5689c3ce3b3','35b194d878ebdb797e5479d402d18a68','Police car','รถตำรวจ'],['taxi','36cd189fc1e4acdbb32d9d947bc6f3c0','67841770a9063711307d1150780ed84a','Taxi','แท็กซี่'],['garbage','58c8166b9c8afc8eb4a1c97075e45528','4b3bfbf04c6ac21c89f3051bd9e5b0b8','Garbage truck','รถขยะ'],['tractor','dca3b2fb0635b382edc189d3999b3364','ccfbc6deffc6f1186826a4dde7b7cc86','Tractor','รถแทรกเตอร์'],['delivery','15d08993b3d21cfe39940ae3b15ddb33','b8c3c08a97087768b995f86dcd800cba','Delivery truck','รถส่งของ']]},
-].map(c=>({...c,items:c.items.map(([id,g,u,en,th])=>({id,u:'models/'+id+'.glb?v=4',ios:'usdz/'+id+'.usdz?v=4',en,th}))}));
+].map(c=>({...c,items:c.items.map(([id,g,u,en,th])=>({id,u:'models/'+id+'.glb?v=5',ios:'usdz/'+id+'.usdz?v=5',en,th}))}));
 
 const $=i=>document.getElementById(i);
 const mv=$('mv'),tabs=$('tabs'),pick=$('pick'),hint=$('hint'),view=$('view');
@@ -120,7 +140,7 @@ async function speak(a){
   try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}
   await play(`sound/${a.id}_name.mp3`,t);await wait(250);
   await sayThai(a.th,t);await wait(300);
-  await play(`sfx/${a.id}.mp3?v=4`,t);
+  await play(`sfx/${a.id}.mp3?v=5`,t);
 }
 
 function hop(){mv.classList.remove('hop');void mv.offsetWidth;mv.classList.add('hop')}
@@ -133,8 +153,8 @@ function showItem(a,talk){
 function showCat(c,first){
   cat=c;document.documentElement.style.setProperty('--c',c.c);view.style.background=`light-dark(${c.tint},color-mix(in srgb,${c.tint} 25%,#1d2340))`;
   tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.c===c.id));
-  pick.innerHTML=c.items.map(a=>`<button type="button" data-id="${a.id}"><img src="thumbs/${a.id}.webp?v=4" alt="" loading="lazy"><small>${a.en}</small><i>${a.th}</i></button>`).join('');
-  showGroups(c);
+  pick.innerHTML=c.items.map(a=>`<button type="button" data-id="${a.id}"><img src="thumbs/${a.id}.webp?v=5" alt="" loading="lazy"><small>${a.en}</small><i>${a.th}</i></button>`).join('');
+  if(typeof showMixPick==='function')showMixPick(c);
   pick.style.setProperty('--c',c.c);
   showItem(first||c.items[0],false);
 }
@@ -142,13 +162,10 @@ function save(){try{localStorage.setItem('arzoo',JSON.stringify({c:cat.id,i:cur.
 
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=CATS.find(x=>x.id===b.dataset.c);showCat(c);speak(c.items[0]);hop()});
 pick.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showItem(cat.items.find(a=>a.id===b.dataset.id),true);const r=view.getBoundingClientRect();if(r.bottom<60||r.top>innerHeight-120)view.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
-const GR={land:[['farm','ฟาร์ม'],['safari','ซาฟารี'],['home','บ้านและป่า']],sea:[['sea','ทะเล'],['reef','ใต้น้ำ']],bug:[['bugs','สวนแมลง'],['bugs2','แมลงและกบ']],go:[['road','บนถนน'],['work','รถทำงาน'],['sky','ฟ้าและน้ำ']]};
 const canQL=document.createElement('a').relList.supports('ar');
-function showGroups(c){$('glist').innerHTML=(GR[c.id]||[]).map(([g,t])=>`<a rel="ar" href="groups/${g}.usdz?v=4"><img src="gthumbs/${g}.webp?v=4" alt=""><b>${t}</b></a>`).join('')}
-$('glist').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&!canQL){e.preventDefault();hint.classList.add('on');hint.scrollIntoView({block:'center'})}});
-const LBL={walk:'เดิน',drive:'ขับ',run:'วิ่ง',hello:'ทักทาย',honk:'บีบแตร',jump:'กระโดด',spin:'หมุนตัว',idle:'พักผ่อน'};
+const LBL={dance:'เต้น',walk:'เดิน',drive:'ขับ',run:'วิ่ง',hello:'ทักทาย',honk:'บีบแตร',jump:'กระโดด',spin:'หมุนตัว',idle:'พักผ่อน'};
 const posesEl=$('poses');let anims=[],pi=0;
-const lbl=n=>{const k=n.replace(/^\d+_/,'');if(k=='walk'){if(cat.id=='sea'&&!/crab|starfish/.test(cur.id))return 'ว่ายน้ำ';if(/^(bee|butterfly|dragonfly|firefly|cicada)$/.test(cur.id))return 'บิน'}if(/airplane|helicopter/.test(cur.id)){if(k=='drive')return 'บิน';if(k=='honk')return 'ทักทาย'}if(cur.id=='boat'){if(k=='drive')return 'แล่นเรือ';if(k=='honk')return 'บีบหวูด'}return LBL[k]||k};
+const lbl=n=>{let k=n.replace(/^\d+_/,'');if(cat.id!=='go'){if(k=='drive')k='walk';if(k=='honk')k='hello'}if(k=='walk'){if(cat.id=='sea'&&!/crab|starfish/.test(cur.id))return 'ว่ายน้ำ';if(/^(bee|butterfly|dragonfly|firefly|cicada|bird)$/.test(cur.id))return 'บิน'}if(/airplane|helicopter/.test(cur.id)){if(k=='drive')return 'บิน';if(k=='honk')return 'ทักทาย'}if(cur.id=='boat'){if(k=='drive')return 'แล่นเรือ';if(k=='honk')return 'บีบหวูด'}return LBL[k]||k};
 function setPose(i){if(!anims.length)return;pi=(i+anims.length)%anims.length;mv.animationName=anims[pi];mv.play();
   posesEl.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',k===pi))}
 mv.addEventListener('load',()=>{anims=mv.availableAnimations.slice();
@@ -162,6 +179,165 @@ $('arBtn').addEventListener('click',async()=>{
 
 let st={};try{st=JSON.parse(localStorage.getItem('arzoo')||'{}')}catch(e){}
 const sc=CATS.find(c=>c.id===st.c)||CATS[0];
+
+// ---- several animals together in one AR scene, assembled here in the browser ----
+const ALL=CATS.flatMap(c=>c.items.map(i=>({...i,cat:c.id})));
+const PRE=[['ฟาร์ม',['cow','pig','sheep','horse','duck','chicken']],['ซาฟารี',['lion','tiger','elephant','giraffe','zebra','monkey']],['บ้านและป่า',['cat','dog','rabbit','fox','bird','snake']],['ทะเล',['fish','dolphin','shark','turtle','crab','octopus']],['ใต้น้ำ',['starfish','jellyfish','seahorse','seal','whale']],['สวนแมลง',['bee','butterfly','ladybug','ant','caterpillar','dragonfly']],['แมลงและกบ',['grasshopper','firefly','beetle','mantis','cicada','frog']],['บนถนน',['car','bus','taxi','police','ambulance','firetruck']],['รถทำงาน',['tractor','garbage','delivery','tuktuk','train']],['ฟ้าและน้ำ',['airplane','helicopter','boat']]];
+const MAX=8;let mix=[],mixURL=null,mixJob=0,partsMan=null;
+const mixBtn=$('mixBtn'),mixA=$('mixA');
+$('presets').innerHTML=PRE.map((p,k)=>`<button type="button" data-k="${k}">${p[0]}</button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mix=PRE[+b.dataset.k][1].slice(0,MAX);mixChanged()});
+function showMixPick(c){$('mixpick').innerHTML=c.items.map(a=>`<button type="button" data-id="${a.id}" aria-pressed="${mix.includes(a.id)}"><img src="thumbs/${a.id}.webp?v=5" alt="" loading="lazy">${a.th}</button>`).join('')}
+$('mixpick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;
+  if(mix.includes(id))mix=mix.filter(x=>x!==id);else if(mix.length<MAX)mix.push(id);mixChanged()});
+$('tray').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mix=mix.filter(x=>x!==b.dataset.id);mixChanged()});
+function mixChanged(){
+  $('tray').innerHTML=mix.map(id=>{const a=ALL.find(x=>x.id===id);return `<button type="button" data-id="${id}" aria-label="เอา ${a.th} ออก"><img src="thumbs/${id}.webp?v=5" alt=""></button>`}).join('');
+  $('mixpick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',mix.includes(b.dataset.id)));
+  mixBtn.textContent=mix.length?`วางที่เลือกในห้อง (${mix.length} ตัว)`:'วางที่เลือกในห้อง';
+  mixBtn.disabled=!mix.length; if(mixURL){if(mixURL.startsWith('blob:'))URL.revokeObjectURL(mixURL);mixURL=null}
+  if(mix.length&&canQL)prepareMix();
+}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(d){let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=CRC[(c^d[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function usdz(files){// stored zip, every file's data 64-byte aligned (USDZ rule)
+  const out=[],cen=[];let off=0;const te=new TextEncoder();
+  for(const f of files){const nm=te.encode(f.name),crc=crc32(f.data),pad=(64-((off+30+nm.length+4)%64))%64,xl=4+pad;
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(8,0,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,f.data.length,true);h.setUint32(22,f.data.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,xl,true);
+    const x=new DataView(new ArrayBuffer(xl));x.setUint16(0,0x1986,true);x.setUint16(2,pad,true);
+    out.push(h,nm,x,f.data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,f.data.length,true);c.setUint32(24,f.data.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(c,nm);off+=30+nm.length+xl+f.data.length}
+  const cs=cen.reduce((s,p)=>s+p.byteLength,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...out,...cen,e],{type:'model/vnd.usdz+zip'})}
+function sceneText(ids){
+  const n=ids.length,ring=n>1?Math.max(0.9,0.75*2.1*n/(2*Math.PI)):0,B='/StageRoot/Scenes/Scene',G=B+'/Group';
+  const grp=ids.map((id,k)=>{const a=k*2*Math.PI/n+Math.PI/2;return `
+            def Xform "${id}"
+            {
+                double3 xformOp:translate = (${(ring*Math.cos(a)).toFixed(3)}, 0, ${(ring*Math.sin(a)).toFixed(3)})
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+                def "m" (
+                    prepend references = @${id}/${id}.usdc@</root> (offset = -1)
+                )
+                {
+                }
+            }`}).join('');
+  const tap=ids.map(id=>`
+            def Preliminary_Behavior "Tap_${id}"
+            {
+                rel actions = <${B}/Behaviors/Tap_${id}/Action>
+                uniform bool exclusive = 0
+                rel triggers = <${B}/Behaviors/Tap_${id}/Trigger>
+                def Preliminary_Trigger "Trigger"
+                {
+                    rel affectedObjects = <${G}/${id}>
+                    token info:id = "TapGesture"
+                }
+                def Preliminary_Action "Action"
+                {
+                    rel affectedObjects = <${G}/${id}>
+                    asset audio = @audio/${id}.mp3@
+                    token auralMode = "spatial"
+                    double gain = 1
+                    token info:id = "Audio"
+                    token multiplePerformOperation = "allow"
+                    token type = "play"
+                }
+            }`).join('');
+  return `#usda 1.0
+(
+    defaultPrim = "StageRoot"
+    endTimeCode = 239
+    framesPerSecond = 24
+    metersPerUnit = 1
+    startTimeCode = 0
+    timeCodesPerSecond = 24
+    upAxis = "Y"
+)
+
+def Xform "StageRoot"
+{
+    def Scope "Scenes" (
+        kind = "sceneLibrary"
+    )
+    {
+        def Xform "Scene" (
+            apiSchemas = ["Preliminary_AnchoringAPI"]
+            customData = {
+                bool preliminary_collidesWithEnvironment = 0
+                string sceneName = "Scene"
+            }
+            sceneName = "Scene"
+        )
+        {
+            uniform token preliminary:anchoring:type = "plane"
+            uniform token preliminary:planeAnchoring:alignment = "horizontal"
+
+            def Xform "Group"
+            {
+                float3 xformOp:scale = (0.7, 0.7, 0.7)
+                uniform token[] xformOpOrder = ["xformOp:scale"]
+${grp}
+            }
+
+            def Scope "Behaviors"
+            {
+            def Preliminary_Behavior "LoopAnimation"
+            {
+                rel actions = <${B}/Behaviors/LoopAnimation/Group>
+                uniform bool exclusive = 0
+                rel triggers = <${B}/Behaviors/LoopAnimation/Trigger>
+                def Preliminary_Trigger "Trigger"
+                {
+                    token info:id = "SceneTransition"
+                    token type = "enter"
+                }
+                def Preliminary_Action "Group"
+                {
+                    rel actions = <${B}/Behaviors/LoopAnimation/Group/Play>
+                    token info:id = "Group"
+                    bool loops = 1
+                    int performCount = 0
+                    token type = "serial"
+                    def Preliminary_Action "Play"
+                    {
+                        rel affectedObjects = [${ids.map(id=>`<${G}/${id}>`).join(', ')}]
+                        double animationSpeed = 1
+                        double duration = ${(239/24).toFixed(4)}
+                        token info:id = "StartAnimation"
+                        token multiplePerformOperation = "allow"
+                        bool reversed = 0
+                        bool reverses = 0
+                        double start = 0
+                    }
+                }
+            }${tap}
+            }
+        }
+    }
+}
+`}
+async function buildMix(ids){
+  if(!partsMan)partsMan=await (await fetch('parts/parts.json?v=5')).json();
+  const get=async u=>new Uint8Array(await (await fetch(u)).arrayBuffer());
+  const files=[{name:'scene.usda',data:new TextEncoder().encode(sceneText(ids))}];
+  const jobs=[];
+  for(const id of ids){for(const f of partsMan[id])jobs.push(get(`parts/${id}/${f}?v=5`).then(d=>({name:`${id}/${f}`,data:d})));
+    jobs.push(get(`sfx/${id}.mp3?v=5`).then(d=>({name:`audio/${id}.mp3`,data:d})))}
+  files.push(...await Promise.all(jobs));
+  return usdz(files)}
+const PREF={'cow,pig,sheep,horse,duck,chicken':'farm','lion,tiger,elephant,giraffe,zebra,monkey':'safari','cat,dog,rabbit,fox,bird,snake':'home','fish,dolphin,shark,turtle,crab,octopus':'sea','starfish,jellyfish,seahorse,seal,whale':'reef','bee,butterfly,ladybug,ant,caterpillar,dragonfly':'bugs','grasshopper,firefly,beetle,mantis,cicada,frog':'bugs2','car,bus,taxi,police,ambulance,firetruck':'road','tractor,garbage,delivery,tuktuk,train':'work','airplane,helicopter,boat':'sky'};
+window._buildMix=buildMix;
+async function prepareMix(){const job=++mixJob,ids=mix.slice();
+  const pre=PREF[ids.join(',')];if(pre){mixURL=`groups/${pre}.usdz?v=5`;mixBtn.disabled=false;mixBtn.textContent=`วางที่เลือกในห้อง (${ids.length} ตัว)`;return}
+  mixBtn.disabled=true;mixBtn.textContent='กำลังเตรียม…';
+  try{const blob=await buildMix(ids);if(job!==mixJob)return;mixURL=URL.createObjectURL(blob);mixBtn.disabled=false;mixBtn.textContent=`วางที่เลือกในห้อง (${ids.length} ตัว)`}
+  catch(e){if(job===mixJob){mixBtn.disabled=false;mixBtn.textContent='ลองอีกครั้ง'}}}
+mixBtn.addEventListener('click',()=>{if(!canQL){hint.classList.add('on');hint.scrollIntoView({block:'center'});return}
+  if(!mixURL){prepareMix();return}mixA.href=mixURL;mixA.click()});
+
 showCat(sc,sc.items.find(a=>a.id===st.i));
 }
 </script>
