@@ -44,20 +44,25 @@ model-viewer.hop{animation:hop .6s ease}
 .ar{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:12px;min-height:66px;border:0;border-radius:24px;background:var(--acc);color:#fff;font-size:24px;font-weight:600;box-shadow:0 6px 0 #c93a65}
 .ar:active{transform:translateY(4px);box-shadow:0 2px 0 #c93a65}
 .ar svg{width:32px;height:32px}
+.poses{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.poses button{border:0;border-radius:99px;background:var(--card);padding:8px 16px;min-height:44px;font-size:16px;font-weight:600;box-shadow:0 3px 0 light-dark(#e8dcb0,#151a33)}
+.poses button[aria-pressed=true]{background:var(--c);color:#fff}
 .hint{margin:10px 4px 0;padding:10px 14px;border-radius:16px;background:var(--card);font-size:15px;display:none}
 .hint.on{display:block}
 </style>
 <section class="stage">
   <div class="view" id="view">
-    <model-viewer id="mv" alt="โมเดล 3 มิติ" loading="eager" reveal="auto" autoplay ar ar-modes="quick-look webxr scene-viewer" ar-scale="auto" ar-placement="floor" camera-controls touch-action="pan-y" auto-rotate rotation-per-second="25deg" shadow-intensity="1.2" exposure="1.05" camera-orbit="30deg 72deg 165%" field-of-view="30deg" max-camera-orbit="Infinity 180deg 300%" min-camera-orbit="-Infinity 0deg 60%" interaction-prompt="none">
+    <model-viewer id="mv" alt="โมเดล 3 มิติ" loading="eager" reveal="auto" autoplay animation-crossfade-duration="350" ar ar-modes="quick-look webxr scene-viewer" ar-scale="auto" ar-placement="floor" camera-controls touch-action="pan-y" auto-rotate rotation-per-second="25deg" shadow-intensity="1.2" exposure="1.05" camera-orbit="30deg 72deg 165%" field-of-view="30deg" max-camera-orbit="Infinity 180deg 300%" min-camera-orbit="-Infinity 0deg 60%" interaction-prompt="none">
       <button slot="ar-button" hidden></button>
     </model-viewer>
     <div class="name"><b id="en"></b><span id="th"></span></div>
   </div>
+  <div class="poses" id="poses" role="group" aria-label="ท่าทาง"></div>
   <button class="ar" id="arBtn" type="button">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="m3 17 9 5 9-5"/><path d="m3 12 9 5 9-5"/></svg>
     วางในห้อง
   </button>
+  <p class="hint on" style="text-align:center">แตะที่ตัวสัตว์เพื่อเปลี่ยนท่า</p>
   <p class="hint" id="hint">ถ้ากดแล้วไม่ขึ้นกล้อง ให้เปิดหน้านี้ใน <b>Safari</b> บน iPhone โดยตรง แล้วกด "วางในห้อง" อีกครั้ง</p>
 </section>
 
@@ -125,7 +130,15 @@ function save(){try{localStorage.setItem('arzoo',JSON.stringify({c:cat.id,i:cur.
 
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=CATS.find(x=>x.id===b.dataset.c);showCat(c);speak(c.items[0]);hop()});
 pick.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showItem(cat.items.find(a=>a.id===b.dataset.id),true);const r=view.getBoundingClientRect();if(r.bottom<60||r.top>innerHeight-120)view.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
-mv.addEventListener('click',()=>{speak(cur);hop()});
+const LBL={walk:'เดิน',drive:'ขับ',run:'วิ่ง',hello:'ทักทาย',honk:'บีบแตร',jump:'กระโดด',spin:'หมุนตัว',idle:'พักผ่อน'};
+const posesEl=$('poses');let anims=[],pi=0;
+const lbl=n=>{const k=n.replace(/^\d+_/,'');if(/airplane|helicopter/.test(cur.id)){if(k=='drive')return 'บิน';if(k=='honk')return 'ทักทาย'}if(cur.id=='boat'){if(k=='drive')return 'แล่นเรือ';if(k=='honk')return 'บีบหวูด'}return LBL[k]||k};
+function setPose(i){if(!anims.length)return;pi=(i+anims.length)%anims.length;mv.animationName=anims[pi];mv.play();
+  posesEl.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',k===pi))}
+mv.addEventListener('load',()=>{anims=mv.availableAnimations.slice();
+  posesEl.innerHTML=anims.map((a,k)=>`<button type="button" data-k="${k}">${lbl(a)}</button>`).join('');setPose(0)});
+posesEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b){setPose(+b.dataset.k);if(/hello|honk/.test(anims[pi]))speak(cur)}});
+mv.addEventListener('click',()=>{setPose(pi+1);speak(cur)});
 $('arBtn').addEventListener('click',async()=>{
   await customElements.whenDefined('model-viewer');
   if(mv.canActivateAR){try{await mv.activateAR()}catch(e){hint.classList.add('on')}}else hint.classList.add('on');
