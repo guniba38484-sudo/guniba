@@ -77,7 +77,7 @@ model-viewer.hop{animation:hop .6s ease}
 footer{text-align:center;font-size:13px;opacity:.65;padding:0 16px 24px}
 </style>
 <nav class="pick" id="pick" aria-label="เลือกภาพ"></nav>
-<footer>ในโหมดวางในห้อง สัตว์และรถจะเดินหรือวิ่งวนรอบจุดที่วาง · ควรมีผู้ใหญ่อยู่ด้วยขณะเด็กใช้กล้องและเดินในห้อง<br>โมเดลบางตัวจาก Quaternius และ Kenney (สัญญาอนุญาต CC0)</footer>
+<footer>ในโหมดวางในห้อง สัตว์และรถจะเดินหรือวิ่งวนรอบจุดที่วาง และมีเสียงร้องจริง (แตะตัวมันเพื่อฟังอีกครั้ง) · ควรมีผู้ใหญ่อยู่ด้วยขณะเด็กใช้กล้องและเดินในห้อง<br>โมเดลบางตัวจาก Quaternius และ Kenney (CC0) · <a href="credits.html" style="color:inherit">เครดิตเสียงจริง</a></footer>
 
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 <script>
@@ -109,7 +109,7 @@ async function speak(a){
   try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}
   await play(`sound/${a.id}_name.mp3`,t);await wait(250);
   await sayThai(a.th,t);await wait(300);
-  await play(`sound/${a.id}_sound.mp3`,t);
+  await play(`sfx/${a.id}.mp3`,t);
 }
 
 function hop(){mv.classList.remove('hop');void mv.offsetWidth;mv.classList.add('hop')}
